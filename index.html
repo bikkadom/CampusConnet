@@ -1,308 +1,139 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CampusConnect - Student Meetup Finder</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f6fb;
-    color: #252545;
-}
-
-header {
-    background: #24245b;
-    color: white;
-    padding: 20px 8%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-header h2 {
-    margin: 0;
-}
-
-.hero {
-    text-align: center;
-    padding: 55px 15px;
-    background: #e5e8ff;
-}
-
-.hero h1 {
-    font-size: 36px;
-}
-
-.hero p {
-    color: #555;
-}
-
-main {
-    max-width: 950px;
-    margin: 30px auto;
-    padding: 15px;
-}
-
-.controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-input, select, button {
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 15px;
-}
-
-input {
-    flex: 1;
-    min-width: 180px;
-}
-
-button {
-    background: #4545a5;
-    color: white;
-    border: none;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #29296d;
-}
-
-.events {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 18px;
-    margin-top: 25px;
-}
-
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #0001;
-}
-
-.card h3 {
-    color: #34348a;
-}
-
-.tag {
-    color: #555;
-    font-size: 13px;
-}
-
-.empty {
-    text-align: center;
-    padding: 30px;
-}
-
-form {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    margin-top: 30px;
-}
-
-form input, form select {
-    width: 100%;
-    margin: 7px 0;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #777;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnet — Student Meetup Finder</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo">Campus<span>Connet</span></a>
+      <nav class="nav-links">
+        <a href="#meetups">Browse Meetups</a>
+        <button id="openCreateBtn" class="btn btn-outline">+ Create Meetup</button>
+        <div id="authButtons">
+          <button id="openLoginBtn" class="btn btn-ghost">Log In</button>
+          <button id="openRegisterBtn" class="btn btn-primary">Register</button>
+        </div>
+        <div id="userMenu" class="hidden">
+          <span id="welcomeUser" class="user-badge"></span>
+          <button id="logoutBtn" class="btn btn-ghost">Log Out</button>
+        </div>
+      </nav>
+    </div>
+  </header>
 
-<header>
-    <h2>CampusConnect</h2>
-    <span>Student Meetup Finder</span>
-</header>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>Find Your People on Campus</h1>
+      <p>Discover study groups, coding jams, sports matches, and coffee chats happening around you.</p>
+      <div class="hero-actions">
+        <a href="#meetups" class="btn btn-primary">Explore Meetups</a>
+        <button id="heroCreateBtn" class="btn btn-outline-light">Host a Meetup</button>
+      </div>
+    </div>
+  </section>
 
-<section class="hero">
-    <h1>Discover Your Campus Community</h1>
-    <p>Find events, meet new people and make memories.</p>
-</section>
-
-<main>
-
-    <h2>Explore Meetups</h2>
-
-    <div class="controls">
-        <input
-            id="search"
-            placeholder="Search events..."
-            oninput="render()"
-        >
-
-        <select id="filter" onchange="render()">
-            <option value="All">All Categories</option>
-            <option>Technology</option>
-            <option>Sports</option>
-            <option>Music</option>
-            <option>Education</option>
-        </select>
+  <!-- Search & Filter Section -->
+  <main class="container" id="meetups">
+    <div class="toolbar">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search meetups by title, topic, or location..."
+      />
+      <select id="categoryFilter">
+        <option value="All">All Categories</option>
+        <option value="Study">Study</option>
+        <option value="Tech">Tech</option>
+        <option value="Sports">Sports</option>
+        <option value="Social">Social</option>
+        <option value="Career">Career</option>
+      </select>
     </div>
 
-    <div class="events" id="events"></div>
+    <!-- Meetups Grid -->
+    <div id="meetupGrid" class="meetup-grid"></div>
+    <p id="emptyState" class="empty-state hidden">No meetups match your search. Try another filter or host one!</p>
+  </main>
 
-    <form id="eventForm">
-        <h2>Add a Meetup</h2>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>CampusConnet &copy; 2026 — Built for students to connect, learn, and grow together.</p>
+    </div>
+  </footer>
 
-        <input
-            id="name"
-            placeholder="Event name"
-            required
-        >
+  <!-- Register Modal -->
+  <div id="registerModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" data-close="registerModal">&times;</button>
+      <h2>Student Registration</h2>
+      <form id="registerForm">
+        <label>Full Name</label>
+        <input type="text" id="regName" required placeholder="e.g., Aarav Sharma" />
+        <label>College Email</label>
+        <input type="email" id="regEmail" required placeholder="you@college.edu" />
+        <label>Major / Branch</label>
+        <input type="text" id="regMajor" required placeholder="e.g., Computer Science" />
+        <label>Password</label>
+        <input type="password" id="regPassword" required minlength="4" placeholder="Create a password" />
+        <button type="submit" class="btn btn-primary full-width">Create Account</button>
+      </form>
+      <p class="form-note">Already have an account? <a href="#" id="switchToLogin">Log in here</a></p>
+    </div>
+  </div>
 
-        <input
-            id="place"
-            placeholder="Location"
-            required
-        >
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" data-close="loginModal">&times;</button>
+      <h2>Student Login</h2>
+      <form id="loginForm">
+        <label>College Email</label>
+        <input type="email" id="loginEmail" required placeholder="you@college.edu" />
+        <label>Password</label>
+        <input type="password" id="loginPassword" required placeholder="Enter your password" />
+        <button type="submit" class="btn btn-primary full-width">Log In</button>
+      </form>
+      <p class="form-note">New here? <a href="#" id="switchToRegister">Register now</a></p>
+    </div>
+  </div>
 
-        <input
-            id="date"
-            type="date"
-            required
-        >
-
-        <select id="category" required>
-            <option value="">Choose category</option>
-            <option>Technology</option>
-            <option>Sports</option>
-            <option>Music</option>
-            <option>Education</option>
+  <!-- Create Meetup Modal -->
+  <div id="createModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" data-close="createModal">&times;</button>
+      <h2>Create a Meetup</h2>
+      <form id="createForm">
+        <label>Meetup Title</label>
+        <input type="text" id="meetupTitle" required placeholder="e.g., DSA Study Session" />
+        <label>Category</label>
+        <select id="meetupCategory" required>
+          <option value="Study">Study</option>
+          <option value="Tech">Tech</option>
+          <option value="Sports">Sports</option>
+          <option value="Social">Social</option>
+          <option value="Career">Career</option>
         </select>
+        <label>Date & Time</label>
+        <input type="datetime-local" id="meetupDate" required />
+        <label>Location</label>
+        <input type="text" id="meetupLocation" required placeholder="e.g., Central Library, Room 204" />
+        <label>Description</label>
+        <textarea id="meetupDesc" rows="3" required placeholder="What will students do at this meetup?"></textarea>
+        <button type="submit" class="btn btn-primary full-width">Publish Meetup</button>
+      </form>
+    </div>
+  </div>
 
-        <button type="submit">Add Event</button>
-    </form>
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
 
-</main>
-
-<footer>
-    © 2026 CampusConnect | Built for Students
-</footer>
-
-<script>
-
-let meetups = [
-    {
-        name: "Coding Workshop",
-        place: "Computer Lab",
-        date: "2026-12-25",
-        category: "Technology"
-    },
-    {
-        name: "Football Tournament",
-        place: "College Ground",
-        date: "2026-12-27",
-        category: "Sports"
-    },
-    {
-        name: "Music Night",
-        place: "College Auditorium",
-        date: "2026-12-29",
-        category: "Music"
-    },
-    {
-        name: "Career Guidance",
-        place: "Seminar Hall",
-        date: "2027-01-05",
-        category: "Education"
-    }
-];
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function(c) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[c];
-    });
-}
-
-function render() {
-
-    let search = document
-        .getElementById("search")
-        .value.toLowerCase();
-
-    let category = document
-        .getElementById("filter")
-        .value;
-
-    let filtered = meetups.filter(function(event) {
-
-        return event.name.toLowerCase().includes(search)
-            && (category === "All" || event.category === category);
-
-    });
-
-    let container = document.getElementById("events");
-
-    if (filtered.length === 0) {
-        container.innerHTML =
-            '<div class="empty">No meetups found.</div>';
-        return;
-    }
-
-    container.innerHTML = filtered.map(function(event) {
-
-        return `
-            <div class="card">
-                <h3>${escapeHTML(event.name)}</h3>
-                <p>📍 ${escapeHTML(event.place)}</p>
-                <p>📅 ${escapeHTML(event.date)}</p>
-                <p class="tag">${escapeHTML(event.category)}</p>
-            </div>
-        `;
-
-    }).join("");
-}
-
-document.getElementById("eventForm")
-.addEventListener("submit", function(e) {
-
-    e.preventDefault();
-
-    meetups.push({
-        name: document.getElementById("name").value,
-        place: document.getElementById("place").value,
-        date: document.getElementById("date").value,
-        category: document.getElementById("category").value
-    });
-
-    this.reset();
-
-    render();
-
-    alert("Meetup added successfully!");
-
-});
-
-render();
-
-</script>
-
+  <script src="script.js"></script>
 </body>
 </html>
