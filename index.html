@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusConnect - Student Meetup Finder</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #252545;
+}
+
+header {
+    background: #24245b;
+    color: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    margin: 0;
+}
+
+.hero {
+    text-align: center;
+    padding: 55px 15px;
+    background: #e5e8ff;
+}
+
+.hero h1 {
+    font-size: 36px;
+}
+
+.hero p {
+    color: #555;
+}
+
+main {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input, select, button {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+input {
+    flex: 1;
+    min-width: 180px;
+}
+
+button {
+    background: #4545a5;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #29296d;
+}
+
+.events {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+.card h3 {
+    color: #34348a;
+}
+
+.tag {
+    color: #555;
+    font-size: 13px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+}
+
+form {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 30px;
+}
+
+form input, form select {
+    width: 100%;
+    margin: 7px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>CampusConnect</h2>
+    <span>Student Meetup Finder</span>
+</header>
+
+<section class="hero">
+    <h1>Discover Your Campus Community</h1>
+    <p>Find events, meet new people and make memories.</p>
+</section>
+
+<main>
+
+    <h2>Explore Meetups</h2>
+
+    <div class="controls">
+        <input
+            id="search"
+            placeholder="Search events..."
+            oninput="render()"
+        >
+
+        <select id="filter" onchange="render()">
+            <option value="All">All Categories</option>
+            <option>Technology</option>
+            <option>Sports</option>
+            <option>Music</option>
+            <option>Education</option>
+        </select>
+    </div>
+
+    <div class="events" id="events"></div>
+
+    <form id="eventForm">
+        <h2>Add a Meetup</h2>
+
+        <input
+            id="name"
+            placeholder="Event name"
+            required
+        >
+
+        <input
+            id="place"
+            placeholder="Location"
+            required
+        >
+
+        <input
+            id="date"
+            type="date"
+            required
+        >
+
+        <select id="category" required>
+            <option value="">Choose category</option>
+            <option>Technology</option>
+            <option>Sports</option>
+            <option>Music</option>
+            <option>Education</option>
+        </select>
+
+        <button type="submit">Add Event</button>
+    </form>
+
+</main>
+
+<footer>
+    © 2026 CampusConnect | Built for Students
+</footer>
+
+<script>
+
+let meetups = [
+    {
+        name: "Coding Workshop",
+        place: "Computer Lab",
+        date: "2026-12-25",
+        category: "Technology"
+    },
+    {
+        name: "Football Tournament",
+        place: "College Ground",
+        date: "2026-12-27",
+        category: "Sports"
+    },
+    {
+        name: "Music Night",
+        place: "College Auditorium",
+        date: "2026-12-29",
+        category: "Music"
+    },
+    {
+        name: "Career Guidance",
+        place: "Seminar Hall",
+        date: "2027-01-05",
+        category: "Education"
+    }
+];
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(c) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c];
+    });
+}
+
+function render() {
+
+    let search = document
+        .getElementById("search")
+        .value.toLowerCase();
+
+    let category = document
+        .getElementById("filter")
+        .value;
+
+    let filtered = meetups.filter(function(event) {
+
+        return event.name.toLowerCase().includes(search)
+            && (category === "All" || event.category === category);
+
+    });
+
+    let container = document.getElementById("events");
+
+    if (filtered.length === 0) {
+        container.innerHTML =
+            '<div class="empty">No meetups found.</div>';
+        return;
+    }
+
+    container.innerHTML = filtered.map(function(event) {
+
+        return `
+            <div class="card">
+                <h3>${escapeHTML(event.name)}</h3>
+                <p>📍 ${escapeHTML(event.place)}</p>
+                <p>📅 ${escapeHTML(event.date)}</p>
+                <p class="tag">${escapeHTML(event.category)}</p>
+            </div>
+        `;
+
+    }).join("");
+}
+
+document.getElementById("eventForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    meetups.push({
+        name: document.getElementById("name").value,
+        place: document.getElementById("place").value,
+        date: document.getElementById("date").value,
+        category: document.getElementById("category").value
+    });
+
+    this.reset();
+
+    render();
+
+    alert("Meetup added successfully!");
+
+});
+
+render();
+
+</script>
+
+</body>
+</html>
